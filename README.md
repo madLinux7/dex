@@ -22,7 +22,7 @@ dex -c, --clear                                    Clear the local dex assignmen
 dex --up [params]                                  Run docker compose up (compose mode only)
 dex --down [params]                                Run docker compose down (compose mode only)
 dex --restart [params]                             Restart the assigned container/service
-dex [COMMANDS]                                     Run commands inside the assigned container
+dex [COMMANDS]                                     Run commands as host user by default
 dex                                                Start an interactive shell in the assigned container
 ```
 
@@ -44,6 +44,13 @@ dex -a cool-container-7
 Execute any command inside the container:
 ```bash
 dex php artisan migrate
+```
+
+Commands run as your host `uid:gid` by default, so files created in bind mounts
+belong to you. Override this per command when needed:
+
+```bash
+DEX_USER=0:0 dex php artisan ...
 ```
 
 ### 3. Interactive Shell

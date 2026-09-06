@@ -13,7 +13,8 @@ if [ "$1" = "--help" ] || [ "$1" = "-h" ]; then
     echo "  dex --up [params]                                  Run docker compose up (compose mode only)"
     echo "  dex --down [params]                                Run docker compose down (compose mode only)"
     echo "  dex --restart [params]                             Restart the assigned container/service"
-    echo "  dex [COMMANDS]                                     Run commands inside the assigned container"
+    echo "  DEX_USER=uid:gid dex [COMMANDS]                    Override Docker exec user"
+    echo "  dex [COMMANDS]                                     Run commands as host user by default"
     echo "  dex                                                Start an interactive shell in the assigned container"
     exit 0
 fi
@@ -138,6 +139,12 @@ if [ -z "$SHELL" ]; then
     SHELL="sh"
 fi
 
+# Match ownership of files created in bind mounts to the invoking host user.
+# Set DEX_USER=0:0 (or another uid:gid) when a command needs a different user.
+if [ -z "$DEX_USER" ]; then
+    DEX_USER="$(id -u):$(id -g)"
+fi
+
 CONTAINER=""
 if [ "$MODE" = "compose" ]; then
     # Resolve container ID dynamically
@@ -178,4 +185,4 @@ if [ -t 1 ]; then
 fi
 
 # Execute command inside container
-exec docker exec $INTERACTIVE $TTY "$CONTAINER" "${CMD[@]}"
+exec docker exec $INTERACTIVE $TTY --user "$DEX_USER" "$CONTAINER" "${CMD[@]}"

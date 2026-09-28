@@ -13,6 +13,7 @@ if [ "$1" = "--help" ] || [ "$1" = "-h" ]; then
     echo "  dex --up [params]                                  Run docker compose up (compose mode only)"
     echo "  dex --down [params]                                Run docker compose down (compose mode only)"
     echo "  dex --restart [params]                             Restart the assigned container/service"
+    echo "  dex --recreate [params]                            Recreate the assigned Compose service with current env"
     echo "  DEX_USER=uid:gid dex [COMMANDS]                    Override Docker exec user"
     echo "  dex [COMMANDS]                                     Run commands as host user by default"
     echo "  dex                                                Start an interactive shell in the assigned container"
@@ -70,8 +71,8 @@ EOF
     exit 0
 fi
 
-# Up, Down, Restart commands
-if [ "$1" = "--up" ] || [ "$1" = "--down" ] || [ "$1" = "--restart" ]; then
+# Up, Down, Restart, Recreate commands
+if [ "$1" = "--up" ] || [ "$1" = "--down" ] || [ "$1" = "--restart" ] || [ "$1" = "--recreate" ]; then
     if [ ! -f .dex ]; then
         echo "Error: No assignment found in this directory." >&2
         exit 1
@@ -94,6 +95,9 @@ if [ "$1" = "--up" ] || [ "$1" = "--down" ] || [ "$1" = "--restart" ]; then
                 ;;
             --restart)
                 exec docker compose -f "$COMPOSE_FILE" restart "$SERVICE_NAME" "$@"
+                ;;
+            --recreate)
+                exec docker compose -f "$COMPOSE_FILE" up -d --no-build --no-deps --force-recreate "$@" "$SERVICE_NAME"
                 ;;
         esac
     else

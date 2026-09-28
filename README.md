@@ -10,7 +10,7 @@ Save time by running commands in containers dynamically resolved from your local
 - **Context-Aware** — Remembers configuration per-directory via a local `.dex` file.
 - **Docker Compose Mode** — Resolves container IDs dynamically from a service name (e.g. `app`) and compose file, avoiding stale IDs.
 - **Direct Container Mode** — Executes directly against a fixed container name if Docker Compose isn't used.
-- **Compose Shortcuts** — Built-in support for `--up`, `--down`, and `--restart` directly inside your target project.
+- **Compose Shortcuts** — Built-in support for `--up`, `--down`, `--restart`, and `--recreate` directly inside your target project.
 - **Interactive Shells** — Running `dex` without commands automatically spins up an interactive shell inside the container (defaults to `sh`, configurable in `.dex`).
 
 ## Usage
@@ -22,6 +22,7 @@ dex -c, --clear                                    Clear the local dex assignmen
 dex --up [params]                                  Run docker compose up (compose mode only)
 dex --down [params]                                Run docker compose down (compose mode only)
 dex --restart [params]                             Restart the assigned container/service
+dex --recreate [params]                            Recreate the assigned Compose service with current env
 dex [COMMANDS]                                     Run commands as host user by default
 dex                                                Start an interactive shell in the assigned container
 ```
@@ -65,7 +66,12 @@ Manage your Compose stack from the assigned directory:
 dex --up -d
 dex --down --remove-orphans
 dex --restart
+dex --recreate
 ```
+
+`--restart` keeps the container's existing environment.
+
+Use `--recreate` after changing Compose or `.env` values: it runs `docker compose up -d --no-build --no-deps --force-recreate` for the assigned service.
 
 ### 5. Cleaning Up
 Remove the local directory configuration:

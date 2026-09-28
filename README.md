@@ -105,7 +105,14 @@ SHELL="sh"
 ## Install / Update script
 
 ```bash
-curl -fsSL https://artifacts.grolmes.com/dex/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/madLinux7/dex/main/install.sh | sh
+```
+
+This installs the latest published GitHub Release to `~/.local/bin/dex`. To
+choose another directory, pass `INSTALL_DIR` to the installer:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/madLinux7/dex/main/install.sh | INSTALL_DIR="$HOME/bin" sh
 ```
 
 ### Build/Install from Source

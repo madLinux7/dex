@@ -177,11 +177,8 @@ else
     CMD=("$@")
 fi
 
-# Setup interactive & TTY flags
-INTERACTIVE=""
-if [ -t 0 ]; then
-    INTERACTIVE="-i"
-fi
+# Always forward stdin so pipes work (e.g. MCP stdio servers, `cat x | dex ...`).
+INTERACTIVE="-i"
 
 TTY=""
 if [ -t 1 ]; then
